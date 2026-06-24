@@ -1,0 +1,414 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Dashboard • Team Expense Management</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css" integrity="sha512-NNW+4gL5Y0MmBfAmA5ZNka4Dq8q/4nOjPZHPvnsyYhIDSX2v0hL5N0PRBEkcsQfKiadg8Eflhu1KHUxUIr7Q0w==" crossorigin="anonymous" referrerpolicy="no-referrer" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body class="dashboard-page">
+  <div class="dashboard-shell">
+    <aside class="sidebar">
+      <div class="sidebar-brand">
+        <div class="brand-logo">
+          <span class="logo-mark">EMS</span>
+          <div>
+            <p>Expense</p>
+            <small>Management</small>
+          </div>
+        </div>
+      </div>
+      <nav class="sidebar-nav">
+        <button class="nav-link active" data-page="overview"><i class="fa-solid fa-gauge-high"></i>Dashboard</button>
+        <button class="nav-link" data-page="add-expense"><i class="fa-solid fa-plus-circle"></i>Add Expense</button>
+        <button class="nav-link" data-page="expense-list"><i class="fa-solid fa-table-list"></i>Expenses</button>
+        <button class="nav-link" data-page="reports"><i class="fa-solid fa-chart-pie"></i>Reports</button>
+        <button class="nav-link" data-page="team-members"><i class="fa-solid fa-users"></i>Team Members</button>
+        <button class="nav-link" data-page="profile"><i class="fa-solid fa-user"></i>Profile</button>
+        <button class="nav-link" data-page="settings"><i class="fa-solid fa-gear"></i>Settings</button>
+      </nav>
+      <div class="sidebar-footer">
+        <button id="logoutButton" class="nav-link logout-link"><i class="fa-solid fa-right-from-bracket"></i>Logout</button>
+      </div>
+    </aside>
+
+    <main class="content-area">
+      <header class="topbar">
+        <div class="search-wrap">
+          <i class="fa-solid fa-magnifying-glass"></i>
+          <input id="topSearch" type="search" placeholder="Search expenses, team or reports" />
+        </div>
+        <div class="topbar-actions">
+          <button class="icon-btn"><i class="fa-regular fa-bell"></i></button>
+          <button class="profile-pill">
+            <img src="https://images.unsplash.com/photo-1544723795-3fb6469f5b39?auto=format&fit=crop&w=200&q=80" alt="Profile" />
+            <span>Prashanth</span>
+          </button>
+        </div>
+      </header>
+
+      <section class="page-section page-active" id="overview">
+        <div class="page-head">
+          <div>
+            <p class="eyebrow">Dashboard</p>
+            <h1>Welcome back, Prashanth</h1>
+          </div>
+          <div class="quick-info">
+            <p>Today is a great day to optimize your team spend.</p>
+          </div>
+        </div>
+
+        <div class="card-grid">
+          <article class="stat-card">
+            <div class="card-icon blue"><i class="fa-solid fa-wallet"></i></div>
+            <div>
+              <h3 id="totalExpense">₹0</h3>
+              <p>Total Expense</p>
+            </div>
+          </article>
+          <article class="stat-card">
+            <div class="card-icon green"><i class="fa-solid fa-user-group"></i></div>
+            <div>
+              <h3 id="teamCount">4</h3>
+              <p>Team Members</p>
+            </div>
+          </article>
+          <article class="stat-card">
+            <div class="card-icon orange"><i class="fa-solid fa-piggy-bank"></i></div>
+            <div>
+              <h3 id="budgetRemaining">₹12,500</h3>
+              <p>Budget Remaining</p>
+            </div>
+          </article>
+          <article class="stat-card">
+            <div class="card-icon purple"><i class="fa-solid fa-chart-column"></i></div>
+            <div>
+              <h3 id="monthlyExpense">₹0</h3>
+              <p>Monthly Expense</p>
+            </div>
+          </article>
+        </div>
+
+        <div class="dashboard-grid">
+          <section class="dashboard-card analytics-card">
+            <div class="card-header">
+              <h2>Expense Overview</h2>
+              <span>Monthly trend</span>
+            </div>
+            <canvas id="expenseChart"></canvas>
+          </section>
+
+          <section class="dashboard-card recent-card">
+            <div class="card-header">
+              <h2>Recent Expenses</h2>
+              <span>Latest team spending</span>
+            </div>
+            <div class="table-scroll">
+              <table>
+                <thead>
+                  <tr><th>Date</th><th>Category</th><th>Amount</th><th>Status</th></tr>
+                </thead>
+                <tbody id="recentExpenses"></tbody>
+              </table>
+            </div>
+          </section>
+        </div>
+      </section>
+
+      <section class="page-section" id="add-expense">
+        <div class="section-header">
+          <p class="eyebrow">Add Expense</p>
+          <h2>Add a new team expense.</h2>
+        </div>
+        <div class="form-card">
+          <form id="expenseForm">
+            <div class="form-row">
+              <label for="expenseTitle">Expense Title</label>
+              <input type="text" id="expenseTitle" placeholder="E.g. Client lunch" required />
+            </div>
+            <div class="form-row">
+              <label for="expenseAmount">Amount</label>
+              <input type="number" id="expenseAmount" placeholder="₹0" min="0" required />
+            </div>
+            <div class="form-row">
+              <label for="expenseCategory">Category</label>
+              <select id="expenseCategory" required>
+                <option value="">Select category</option>
+                <option value="Food">Food</option>
+                <option value="Travel">Travel</option>
+                <option value="Office">Office</option>
+                <option value="Utilities">Utilities</option>
+                <option value="Others">Others</option>
+              </select>
+            </div>
+            <div class="form-row">
+              <label for="expenseDate">Date</label>
+              <input type="date" id="expenseDate" required />
+            </div>
+            <div class="form-row full-row">
+              <label for="expenseDesc">Description</label>
+              <textarea id="expenseDesc" rows="4" placeholder="Add details about this expense"></textarea>
+            </div>
+            <button type="submit" class="button button-primary">Add Expense</button>
+            <p id="formMessage" class="form-message"></p>
+          </form>
+        </div>
+      </section>
+
+      <section class="page-section" id="expense-list">
+        <div class="section-headline">
+          <div>
+            <p class="eyebrow">Expenses</p>
+            <h2>All recorded expenses.</h2>
+          </div>
+          <div class="filter-row">
+            <div class="filter-item">
+              <label for="searchExpense">Search</label>
+              <input type="text" id="searchExpense" placeholder="Search expenses" />
+            </div>
+            <div class="filter-item">
+              <label for="filterCategory">Category</label>
+              <select id="filterCategory">
+                <option value="All">All categories</option>
+                <option value="Food">Food</option>
+                <option value="Travel">Travel</option>
+                <option value="Office">Office</option>
+                <option value="Utilities">Utilities</option>
+                <option value="Others">Others</option>
+              </select>
+            </div>
+          </div>
+        </div>
+
+        <div class="table-card">
+          <div class="table-scroll">
+            <table>
+              <thead>
+                <tr>
+                  <th>Date</th>
+                  <th>Category</th>
+                  <th>Title</th>
+                  <th>Amount</th>
+                  <th>Action</th>
+                </tr>
+              </thead>
+              <tbody id="expenseTable"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <section class="page-section" id="reports">
+        <div class="section-header">
+          <p class="eyebrow">Reports</p>
+          <h2>Expense insights and analytics.</h2>
+          <div class="report-actions">
+            <button class="button button-secondary" id="downloadReport">Download Report</button>
+            <select id="reportFilter">
+              <option value="monthly">Monthly</option>
+              <option value="weekly">Weekly</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="report-grid">
+          <article class="report-card">
+            <h3>Total Expense</h3>
+            <p id="reportTotal">₹0</p>
+          </article>
+          <article class="report-card">
+            <h3>Monthly Expense</h3>
+            <p id="reportMonthly">₹0</p>
+          </article>
+          <article class="report-card">
+            <h3>Weekly Expense</h3>
+            <p id="reportWeekly">₹0</p>
+          </article>
+        </div>
+
+        <div class="report-detail" id="reportDetail">
+          <h3 id="reportDetailTitle">Weekly insight</h3>
+          <p id="reportDetailText">Choose a report filter to see breakdowns by category and daily trends.</p>
+        </div>
+
+        <div class="chart-grid">
+          <div class="chart-card">
+            <div class="card-header">
+              <h2>Category Breakdown</h2>
+            </div>
+            <canvas id="pieChart"></canvas>
+          </div>
+          <div class="chart-card">
+            <div class="card-header">
+              <h2>Monthly Trend</h2>
+            </div>
+            <canvas id="barChart"></canvas>
+          </div>
+        </div>
+      </section>
+
+      <section class="page-section" id="team-members">
+        <div class="section-header">
+          <p class="eyebrow">Team Members</p>
+          <h2>Manage your expense contributors.</h2>
+        </div>
+        <div class="member-toolbar">
+          <div class="filter-item">
+            <label for="searchMember">Search Members</label>
+            <input type="text" id="searchMember" placeholder="Search member name" />
+          </div>
+          <div>
+            <button id="addTeamMemberButton" class="button button-primary">Add Member</button>
+            <p class="permission-note" id="teamPermissionNote">Only Admin users can add new team members.</p>
+          </div>
+        </div>
+
+        <div class="table-card">
+          <div class="table-scroll">
+            <table>
+              <thead>
+                <tr>
+                  <th>Member</th>
+                  <th>Role</th>
+                  <th>Total Expense</th>
+                  <th>Status</th>
+                </tr>
+              </thead>
+              <tbody id="teamTable"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <section class="page-section" id="profile">
+        <div class="profile-grid">
+          <div class="profile-card">
+            <div class="profile-avatar">
+              <img src="https://images.unsplash.com/photo-1544005313-94ddf0286df2?auto=format&fit=crop&w=200&q=80" alt="Profile avatar" />
+            </div>
+            <h2 id="profileName">Prashanth</h2>
+            <p id="profileRole">Admin</p>
+            <p id="profileEmail">prashanth@example.com</p>
+            <button id="editProfileButton" class="button button-secondary">Edit Profile</button>
+          </div>
+          <div class="profile-card details-card">
+            <h2>Profile Details</h2>
+            <div class="detail-row"><span>Name</span><span id="detailName">Prashanth</span></div>
+            <div class="detail-row"><span>Email</span><span id="detailEmail">prashanth@example.com</span></div>
+            <div class="detail-row"><span>Role</span><span id="detailRole">Admin</span></div>
+          </div>
+        </div>
+      </section>
+
+      <section class="page-section" id="settings">
+        <div class="settings-grid">
+          <div class="settings-card">
+            <h2>Application Settings</h2>
+            <div class="toggle-row">
+              <div>
+                <h3>Dark Mode</h3>
+                <p>Switch between light and dark interface.</p>
+              </div>
+              <label class="switch">
+                <input type="checkbox" id="darkModeToggle" />
+                <span class="slider"></span>
+              </label>
+            </div>
+            <div class="toggle-row">
+              <div>
+                <h3>Notifications</h3>
+                <p>Enable email and push alerts.</p>
+              </div>
+              <label class="switch">
+                <input type="checkbox" id="notificationToggle" checked />
+                <span class="slider"></span>
+              </label>
+            </div>
+            <div class="form-row">
+              <label for="languageSelect">Language</label>
+              <select id="languageSelect">
+                <option>English</option>
+                <option>Hindi</option>
+                <option>Spanish</option>
+              </select>
+            </div>
+          </div>
+          <div class="settings-card">
+            <h2>Security</h2>
+            <div class="form-row">
+              <label for="currentPassword">Current Password</label>
+              <input type="password" id="currentPassword" placeholder="Current password" />
+            </div>
+            <div class="form-row">
+              <label for="newPassword">New Password</label>
+              <input type="password" id="newPassword" placeholder="New password" />
+            </div>
+            <div class="form-row">
+              <label for="confirmPassword">Confirm Password</label>
+              <input type="password" id="confirmPassword" placeholder="Confirm password" />
+            </div>
+            <button id="saveSettings" class="button button-primary">Save Settings</button>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <div class="modal-backdrop" id="logoutModal">
+    <div class="modal-card">
+      <h2>Are you sure you want to logout?</h2>
+      <p>You will be redirected to the login screen.</p>
+      <div class="modal-actions">
+        <button class="button button-secondary" id="cancelLogout">No</button>
+        <button class="button button-primary" id="confirmLogout">Yes</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="modal-backdrop" id="addMemberModal">
+    <div class="modal-card">
+      <h2>Add New Team Member</h2>
+      <form id="addMemberForm">
+        <div class="form-row">
+          <label for="newMemberName">Name</label>
+          <input type="text" id="newMemberName" placeholder="Enter member name" required />
+        </div>
+        <div class="form-row">
+          <label for="newMemberEmail">Email</label>
+          <input type="email" id="newMemberEmail" placeholder="Enter member email" required />
+        </div>
+              <div class="form-row">
+                <label for="newMemberAvatar">Photo (optional)</label>
+                <input type="file" id="newMemberAvatar" accept="image/*" />
+                <div class="avatar-preview" id="newMemberAvatarPreview" aria-hidden="true"></div>
+              </div>
+        <div class="form-row">
+          <label for="newMemberRole">Role</label>
+          <select id="newMemberRole">
+            <option value="Member">Member</option>
+            <option value="Admin">Admin</option>
+          </select>
+        </div>
+        <div class="form-row">
+          <label for="newMemberStatus">Status</label>
+          <select id="newMemberStatus">
+            <option value="Active">Active</option>
+            <option value="Pending">Pending</option>
+          </select>
+        </div>
+        <div class="modal-actions">
+          <button type="button" class="button button-secondary" id="cancelAddMember">Cancel</button>
+          <button type="submit" class="button button-primary">Add Member</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>

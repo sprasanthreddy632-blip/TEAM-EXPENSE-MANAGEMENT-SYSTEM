@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Login • Team Expense Management</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css" integrity="sha512-NNW+4gL5Y0MmBfAmA5ZNka4Dq8q/4nOjPZHPvnsyYhIDSX2v0hL5N0PRBEkcsQfKiadg8Eflhu1KHUxUIr7Q0w==" crossorigin="anonymous" referrerpolicy="no-referrer" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body class="login-page">
+  <div class="auth-shell">
+    <div class="login-card">
+      <div class="auth-brand">
+        <div class="brand-logo">
+          <span class="logo-mark">EMS</span>
+          <div>
+            <p>Team Expense</p>
+            <small>Management System</small>
+          </div>
+        </div>
+      </div>
+      <h1>Welcome Back</h1>
+      <p>Login to access your team dashboard and expense reports.</p>
+
+      <form id="loginForm" class="auth-form">
+        <label for="email">Email address</label>
+        <input type="email" id="email" placeholder="name@example.com" required />
+
+        <label for="password">Password</label>
+        <div class="password-field">
+          <input type="password" id="password" placeholder="Enter your password" required />
+          <button type="button" id="togglePassword" class="icon-button" aria-label="Show password">
+            <i class="fa-solid fa-eye"></i>
+          </button>
+        </div>
+
+        <div class="auth-meta">
+          <label class="checkbox-wrap">
+            <input type="checkbox" id="remember" />
+            <span>Remember me</span>
+          </label>
+          <a href="#" class="link-muted">Forgot Password?</a>
+        </div>
+
+        <button type="submit" class="button button-primary full-width">Login</button>
+      </form>
+
+      <p class="small-text">New here? <a href="index.html">Return to landing page</a></p>
+    </div>
+  </div>
+
+  <script>
+    const loginForm = document.getElementById('loginForm');
+    const togglePassword = document.getElementById('togglePassword');
+    const passwordInput = document.getElementById('password');
+
+    togglePassword.addEventListener('click', () => {
+      const type = passwordInput.type === 'password' ? 'text' : 'password';
+      passwordInput.type = type;
+      togglePassword.innerHTML = type === 'password' ? '<i class="fa-solid fa-eye"></i>' : '<i class="fa-solid fa-eye-slash"></i>';
+    });
+
+    loginForm.addEventListener('submit', (event) => {
+      event.preventDefault();
+      const email = document.getElementById('email').value.trim();
+      const password = passwordInput.value.trim();
+      if (!email || !password) {
+        alert('Please enter valid email and password.');
+        return;
+      }
+      localStorage.setItem('emsUser', JSON.stringify({ email }));
+      window.location.href = 'dashboard.html';
+    });
+  </script>
+</body>
+</html>
